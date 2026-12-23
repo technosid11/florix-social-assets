@@ -1,0 +1,45 @@
+{
+  "products": [
+    {
+      "slug": "pilgrim_redensyl_hair_growth_serum",
+      "brand": "Pilgrim",
+      "category": "Hair Care",
+      "product_name": "Pilgrim Advanced Hair Growth Serum",
+      "size_label": "100 ml",
+      "headline_line1": "Thinning hair? Wake",
+      "headline_line2": "up stronger roots.",
+      "subhead": "Pilgrim 3% Redensyl + 4% AnaGain Hair Serum  •  100 ml",
+      "suitability_pill": "ALL HAIR TYPES  •  LEAVE-ON",
+      "topic": "Pilgrim Advanced Hair Growth Serum - Thinning Hair? Wake Up Stronger Roots",
+      "image_file": "catalog/images/pilgrim-redensyl-serum.png",
+      "image_url_source": "",
+      "palette": "sage",
+      "phone_pills": ["3% Redensyl", "4% AnaGain", "Leave-On"],
+      "phone_blurb_1": "Lightweight, non-greasy scalp serum—",
+      "phone_blurb_2": "targets dormant roots for denser-looking hair.",
+      "benefits": [
+        ["3% Redensyl", "Targets hair follicle stem cells"],
+        ["4% AnaGain", "Pea sprout extract cuts shedding"],
+        ["5% Capilia Complex", "Non-greasy leave-on scalp care"]
+      ],
+      "steps_heading": "HOW TO USE (PM LEAVE-ON)",
+      "steps": [
+        ["01", "Part clean, dry scalp", false],
+        ["02", "Spray directly onto roots", true],
+        ["03", "Massage & leave overnight", false]
+      ],
+      "official_facts": [
+        "Formulated with 3% Redensyl, 4% AnaGain (Pisum Sativum pea sprout extract), and 5% Capilia Stem Cell Complex with Korean Black Rice.",
+        "Lightweight, non-greasy leave-on spray serum designed to support scalp health and reduce everyday hair fall.",
+        "Packaged in a 100 ml spray bottle for targeted root application.",
+        "Usage guidance: apply directly to a clean, dry scalp in thinning areas, massage gently with fingertips, and leave on overnight without rinsing."
+      ],
+      "hashtags_fb": "#Florix #FlorixNepal #PilgrimHairCare #RedensylSerum #HairGrowthRoutine #HairCareNepal #ScalpCareRoutine",
+      "hashtags_ig": "#Florix #FlorixNepal #Pilgrim #HairGrowthSerum #Redensyl #Anagain #HairCareNepal #ScalpCare",
+      "hashtags_li": "#Florix #FlorixNepal #Pilgrim #HairCareNepal #Redensyl #ScalpCare #PersonalCareNepal #BeautyRetailNepal",
+      "hashtags_tt": "#Florix #FlorixNepal #Pilgrim #HairGrowthSerum #Redensyl #HairCareNepal #BeautyRoutine",
+      "tiktok_music_mood": "Calm, uplifting lo-fi acoustic / soft editorial wellness beat (95–105 BPM, TikTok Commercial Music Library)",
+      "footer_text": "Authentic Hair Care & Beauty  •  Curated for Nepal  •  Shop Online at Florix"
+    }
+  ]
+}

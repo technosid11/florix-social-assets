@@ -1,0 +1,68 @@
+name: Florix Daily Cloud Publisher
+
+on:
+  schedule:
+    # Peak Nepal times (NPT = UTC+5:45)
+    - cron: '45 3 * * *'   # 9:30 AM NPT -> LinkedIn
+    - cron: '15 7 * * *'   # 1:00 PM NPT -> Facebook Pages
+    - cron: '15 13 * * *'  # 7:00 PM NPT -> Instagram for Business
+    - cron: '45 14 * * *'  # 8:30 PM NPT -> TikTok (via Buffer reminder)
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: 'Platform to publish (linkedin, facebook, instagram, tiktok, or auto)'
+        required: true
+        default: 'auto'
+        type: choice
+        options:
+          - auto
+          - linkedin
+          - facebook
+          - instagram
+          - tiktok
+      dry_run:
+        description: 'Generate visual/campaign only without calling Zapier webhook'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: florix-cloud-publisher
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: scripts/requirements.txt
+
+      - name: Install system fonts and Python dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-liberation fonts-dejavu-core
+          pip install -r scripts/requirements.txt
+
+      - name: Run Florix Cloud Publisher
+        env:
+          ZAPIER_FLORIX_WEBHOOK_URL: ${{ secrets.ZAPIER_FLORIX_WEBHOOK_URL }}
+          GITHUB_EVENT_SCHEDULE: ${{ github.event.schedule }}
+          MANUAL_PLATFORM: ${{ inputs.platform }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.name "florix-cloud-bot"
+          git config user.email "florix-cloud-bot@users.noreply.github.com"
+          python scripts/run_florix_cloud.py
