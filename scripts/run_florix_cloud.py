@@ -1,17 +1,19 @@
 """
-Florix Cloud Daily Publisher (GitHub Actions -> Zapier Next Gen Workflow).
+Florix Cloud Daily Publisher — 6-Role Marketing Team Pipeline.
 
-Runs completely unattended on GitHub Actions at peak Nepal times (Asia/Kathmandu):
+Orchestrates:
+  1. Product Strategist (scripts/team/strategist.py)
+  2. Art Director (scripts/team/art_director.py)
+  3. Social SEO & Conversion Copywriter (scripts/team/seo_copywriter.py)
+  4. QA, Compliance & Brand Guardian (scripts/team/qa_guardian.py) — hard gatekeeper!
+  5. Cloud Publisher (GitHub raw HTTPS -> Zapier Next Gen Workflow Catch Hook)
+  6. Performance Analyst log metadata (hook_style, palette -> analytics/insights.json)
+
+Runs on GitHub Actions at peak Nepal times (Asia/Kathmandu):
   - 03:45 UTC (09:30 NPT) -> LinkedIn Company Page (144109864)
   - 07:15 UTC (13:00 NPT) -> Facebook Pages (576708245528430)
   - 13:15 UTC (19:00 NPT) -> Instagram for Business (17841428719947007)
   - 14:45 UTC (20:30 NPT) -> TikTok via Buffer (6b15c9155ead0a865d383f99)
-
-Strictly enforces:
-  - 1 non-test post per platform per Nepal date (state/post-history.json)
-  - Unified daily campaign across all 4 platforms (daily-campaigns/<YYYY-MM-DD>.json)
-  - Never uses "Florix Store" (always "Florix")
-  - Zero credentials in git (uses ZAPIER_FLORIX_WEBHOOK_URL secret env var)
 """
 
 from __future__ import annotations
@@ -33,7 +35,17 @@ import cv2
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
+SCRIPT_DIR = Path(__file__).resolve().parent
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
+
+from team.analyst import load_insights
+from team.art_director import PALETTES, choose_palette
+from team.qa_guardian import audit_image_file, audit_payload
+from team.seo_copywriter import build_platform_package, build_tiktok_script
+from team.strategist import fetch_live_api_products, select_next_product
+
+REPO_ROOT = SCRIPT_DIR.parent
 BRAND_DIR = REPO_ROOT / "brand-assets"
 STATE_FILE = REPO_ROOT / "state" / "post-history.json"
 CAMPAIGNS_DIR = REPO_ROOT / "daily-campaigns"
@@ -42,7 +54,6 @@ SCRIPTS_DIR = REPO_ROOT / "tiktok-scripts"
 QUEUE_FILE = REPO_ROOT / "catalog" / "queue.json"
 
 RAW_BASE = "https://raw.githubusercontent.com/technosid11/florix-social-assets/main"
-FLORIX_API_URL = "https://www.florix.com.np/api/products"
 FLORIX_SITE_URL = "https://www.florix.com.np/"
 
 try:
@@ -69,45 +80,6 @@ PLATFORM_TARGET_ID = {
     "facebook": "576708245528430",
     "instagram": "17841428719947007",
     "tiktok": "6b15c9155ead0a865d383f99",
-}
-
-PALETTES = {
-    "sage": {
-        "wall_top": [248.0, 251.0, 249.0],
-        "wall_mid": [228.0, 240.0, 234.0],
-        "floor_top": [220.0, 234.0, 227.0],
-        "floor_bot": [206.0, 224.0, 216.0],
-        "arch_top": [243.0, 250.0, 246.0],
-        "arch_bot": [216.0, 236.0, 227.0],
-        "plinth": [241.0, 247.0, 244.0],
-        "suit_bg": (232, 246, 239, 255),
-        "suit_border": (176, 212, 194, 255),
-        "suit_fg": (28, 96, 66, 255),
-    },
-    "blush": {
-        "wall_top": [253.0, 248.0, 249.0],
-        "wall_mid": [247.0, 232.0, 236.0],
-        "floor_top": [241.0, 224.0, 229.0],
-        "floor_bot": [230.0, 209.0, 216.0],
-        "arch_top": [254.0, 245.0, 248.0],
-        "arch_bot": [244.0, 220.0, 228.0],
-        "plinth": [251.0, 244.0, 246.0],
-        "suit_bg": (253, 236, 244, 255),
-        "suit_border": (244, 194, 216, 255),
-        "suit_fg": (196, 22, 92, 255),
-    },
-    "ivory": {
-        "wall_top": [252.0, 250.0, 245.0],
-        "wall_mid": [243.0, 236.0, 225.0],
-        "floor_top": [237.0, 228.0, 215.0],
-        "floor_bot": [226.0, 214.0, 198.0],
-        "arch_top": [252.0, 248.0, 241.0],
-        "arch_bot": [238.0, 227.0, 213.0],
-        "plinth": [248.0, 243.0, 236.0],
-        "suit_bg": (250, 242, 232, 255),
-        "suit_border": (228, 208, 186, 255),
-        "suit_fg": (118, 72, 34, 255),
-    },
 }
 
 S = 2
@@ -165,10 +137,6 @@ def save_json(path: Path, data: dict[str, Any]) -> None:
     path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
-def sanitize_brand(text: str) -> str:
-    return text.replace("Florix Store", "Florix").replace("florix store", "Florix")
-
-
 def build_backdrop(pal: dict[str, Any]) -> Image.Image:
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
     nx, ny = xx / W, yy / H
@@ -196,8 +164,7 @@ def build_backdrop(pal: dict[str, Any]) -> Image.Image:
         [(s_val(450), 0), (s_val(690), 0), (s_val(1220), s_val(1150)), (s_val(960), s_val(1150))],
     ]:
         sd.polygon(poly, fill=(80, 90, 86, 14))
-    sh = sh.filter(ImageFilter.GaussianBlur(radius=s_val(28)))
-    return Image.alpha_composite(img, sh)
+    return Image.alpha_composite(img, sh.filter(ImageFilter.GaussianBlur(radius=s_val(28))))
 
 
 def draw_rounded_shadow_card(canvas, box, radius, fill, outline=None, outline_w=1, shadow_offset=(0, 14), shadow_blur=28, shadow_alpha=32):
@@ -208,8 +175,7 @@ def draw_rounded_shadow_card(canvas, box, radius, fill, outline=None, outline_w=
     pad = blur * 2 + max(abs(ox), abs(oy))
     sh = Image.new("RGBA", ((x1 - x0) + pad * 2, (y1 - y0) + pad * 2), (0, 0, 0, 0))
     ImageDraw.Draw(sh).rounded_rectangle([pad + ox, pad + oy, pad + (x1 - x0) + ox, pad + (y1 - y0) + oy], radius=r, fill=(52, 46, 48, shadow_alpha))
-    sh = sh.filter(ImageFilter.GaussianBlur(radius=blur))
-    canvas.alpha_composite(sh, (x0 - pad, y0 - pad))
+    canvas.alpha_composite(sh.filter(ImageFilter.GaussianBlur(radius=blur)), (x0 - pad, y0 - pad))
     ImageDraw.Draw(canvas).rounded_rectangle([x0, y0, x1, y1], radius=r, fill=fill, outline=outline, width=s_val(outline_w) if outline else 0)
 
 
@@ -219,9 +185,7 @@ def draw_plinth(canvas, pal, cx_p, y_top, pw, ph):
     ax0, ay0 = cx - aw // 2, s_val(518)
     ay, _ = np.mgrid[0:ah, 0:aw].astype(np.float32)
     t_a = (ay / ah)[..., None]
-    at = np.array(pal["arch_top"], dtype=np.float32)
-    ab = np.array(pal["arch_bot"], dtype=np.float32)
-    arch_img = Image.fromarray((at * (1 - t_a) + ab * t_a).astype(np.uint8), "RGB").convert("RGBA")
+    arch_img = Image.fromarray((np.array(pal["arch_top"]) * (1 - t_a) + np.array(pal["arch_bot"]) * t_a).astype(np.uint8), "RGB").convert("RGBA")
     am = Image.new("L", (aw, ah), 0)
     amd = ImageDraw.Draw(am)
     amd.ellipse([0, 0, aw, aw], fill=255)
@@ -234,33 +198,27 @@ def draw_plinth(canvas, pal, cx_p, y_top, pw, ph):
     ImageDraw.Draw(sh).ellipse([cx - w // 2 - s_val(26), yt + h - s_val(12), cx + w // 2 + s_val(38), yt + h + s_val(26)], fill=(60, 52, 54, 68))
     canvas.alpha_composite(sh.filter(ImageFilter.GaussianBlur(radius=s_val(14))))
 
-    px = np.arange(w, dtype=np.float32)
-    nx = (px / (w - 1)) * 2.0 - 1.0
+    nx = (np.arange(w, dtype=np.float32) / (w - 1)) * 2.0 - 1.0
     light = 0.91 + 0.09 * np.cos((nx + 0.25) * 1.45) - 0.11 * np.maximum(0, nx - 0.15)
     shade = np.clip(light + 0.022 * np.sin(nx * math.pi * 16.0) * (1.0 - 0.4 * np.abs(nx)), 0.72, 1.03)
     body_rgb = np.clip(np.array(pal["plinth"], dtype=np.float32)[None, :] * shade[:, None], 0, 255).astype(np.uint8)
-    body_arr = np.broadcast_to(body_rgb[None, :, :], (h + ry * 2, w, 3)).copy()
-    plinth = Image.fromarray(body_arr, "RGB").convert("RGBA")
+    plinth = Image.fromarray(np.broadcast_to(body_rgb[None, :, :], (h + ry * 2, w, 3)).copy(), "RGB").convert("RGBA")
     pm = Image.new("L", (w, h + ry * 2), 0)
     pmd = ImageDraw.Draw(pm)
     pmd.rectangle([0, ry, w, h + ry], fill=255)
     pmd.ellipse([0, h, w, h + ry * 2], fill=255)
     plinth.putalpha(pm)
-    td = ImageDraw.Draw(plinth)
-    td.ellipse([0, 0, w, ry * 2], fill=(255, 255, 255, 255), outline=(222, 224, 222, 255), width=s_val(2))
+    ImageDraw.Draw(plinth).ellipse([0, 0, w, ry * 2], fill=(255, 255, 255, 255), outline=(222, 224, 222, 255), width=s_val(2))
     canvas.alpha_composite(plinth, (cx - w // 2, yt - ry))
 
 
 def draw_icons(draw):
-    # Heart
     cx, cy, r = s_val(1082), s_val(88), s_val(14)
     pts = [(cx + 16 * (math.sin(math.radians(a)) ** 3) * r / 16.0, cy - (13 * math.cos(math.radians(a)) - 5 * math.cos(2 * math.radians(a)) - 2 * math.cos(3 * math.radians(a)) - math.cos(4 * math.radians(a))) * r / 16.0) for a in range(0, 360, 6)]
     draw.polygon(pts, fill=(227, 6, 19, 255))
-    # Comment
     cx, cy, r, w = s_val(1156), s_val(87), s_val(13), s_val(2.8)
     draw.arc([cx - r, cy - r, cx + r, cy + r], start=140, end=105, fill=(42, 34, 36, 255), width=w)
     draw.line([(cx - int(r * 0.78), cy + int(r * 0.58)), (cx - int(r * 0.95), cy + int(r * 0.98)), (cx - int(r * 0.25), cy + int(r * 0.88))], fill=(42, 34, 36, 255), width=w)
-    # Bookmark
     cx, cy, hw, hh = s_val(1230), s_val(87), s_val(10), s_val(12)
     draw.line([(cx - hw, cy - hh), (cx + hw, cy - hh), (cx + hw, cy + hh), (cx, cy + int(hh * 0.35)), (cx - hw, cy + hh), (cx - hw, cy - hh)], fill=(42, 34, 36, 255), width=w)
 
@@ -284,10 +242,8 @@ def build_phone_screen(product_img: Image.Image, item: dict[str, Any]) -> Image.
     d.rectangle([0, 222, SW, 246], fill=PINK)
     d.rounded_rectangle([0, 232, SW, SH + 60], radius=42, fill=(255, 255, 255, 255))
 
-    # Product-only showcase frame (NO footer, NO navigation bar!)
     fx0, fy0, fx1, fy1 = 48, 276, 976, 1236
     d.rounded_rectangle([fx0, fy0, fx1, fy1], radius=34, fill=(251, 247, 249, 255), outline=(238, 224, 230, 255), width=3)
-
     d.rounded_rectangle([76, 304, 272, 356], radius=26, fill=PINK)
     d.text((100, 315), item["category"].upper()[:12], font=font_px(FONT_SANS_BOLD, 24), fill=(255, 255, 255, 255))
 
@@ -297,9 +253,7 @@ def build_phone_screen(product_img: Image.Image, item: dict[str, Any]) -> Image.
         target_pbw = 640
         target_pbh = int(target_pbw * product_img.height / product_img.width)
     p_prod = product_img.resize((target_pbw, target_pbh), Image.Resampling.LANCZOS)
-    pbx = (SW - target_pbw) // 2
-    pby = 382 + (800 - target_pbh) // 2
-    scr.alpha_composite(p_prod, (pbx, pby))
+    scr.alpha_composite(p_prod, ((SW - target_pbw) // 2, 382 + (800 - target_pbh) // 2))
 
     d.text((54, 1278), f"{item['brand'].upper()}  •  {item['category'].upper()}", font=font_px(FONT_SANS_BOLD, 26), fill=PINK)
     short_title = item["product_name"].replace(item["brand"], "").strip()
@@ -368,8 +322,8 @@ def composite_iphone(screen_rgba: Image.Image) -> Image.Image:
     return Image.fromarray(np.dstack([np.clip(out_rgb, 0, 255).astype(np.uint8), phone_arr[:, :, 3].astype(np.uint8)]))
 
 
-def render_campaign_image(item: dict[str, Any], out_path: Path) -> None:
-    pal = PALETTES.get(item.get("palette", "sage"), PALETTES["sage"])
+def render_campaign_image(item: dict[str, Any], palette_name: str, out_path: Path) -> None:
+    pal = PALETTES[palette_name]
     canvas = build_backdrop(pal)
 
     logo_raw = Image.open(BRAND_DIR / "florix-logo.jpg").convert("RGBA")
@@ -394,7 +348,6 @@ def render_campaign_image(item: dict[str, Any], out_path: Path) -> None:
     d.text((s_val(56), s_val(342)), item["headline_line2"], font=f_h1, fill=(28, 24, 24, 255))
     d.text((s_val(56), s_val(448)), item["subhead"], font=font(FONT_SANS_SEMI, 34), fill=(76, 68, 66, 255))
 
-    # Left Benefit Card
     draw_rounded_shadow_card(canvas, (56, 518, 572, 908), 30, (255, 254, 254, 248), outline=(226, 224, 222, 255), outline_w=2.0, shadow_offset=(0, 14), shadow_blur=26, shadow_alpha=26)
     d = ImageDraw.Draw(canvas)
     suit_txt = item["suitability_pill"]
@@ -411,7 +364,6 @@ def render_campaign_image(item: dict[str, Any], out_path: Path) -> None:
         d.text((s_val(118), s_val(by + 46)), bdesc, font=font(FONT_SANS_REG, 26), fill=(84, 78, 76, 255))
         by += 94
 
-    # Left How-to-Use Card
     draw_rounded_shadow_card(canvas, (56, 930, 572, 1312), 30, (255, 254, 254, 248), outline=(226, 224, 222, 255), outline_w=2.0, shadow_offset=(0, 14), shadow_blur=26, shadow_alpha=26)
     d = ImageDraw.Draw(canvas)
     d.text((s_val(80), s_val(952)), item["steps_heading"], font=font(FONT_SANS_BOLD, 26), fill=(212, 8, 20, 255))
@@ -423,35 +375,30 @@ def render_campaign_image(item: dict[str, Any], out_path: Path) -> None:
         d.text((s_val(174), s_val(sy + 26)), stxt, font=font(FONT_SANS_SEMI, 26), fill=(28, 24, 24, 255))
         sy += 98
 
-    # Product image & plinth
     prod_raw = Image.open(REPO_ROOT / item["image_file"]).convert("RGBA")
     draw_plinth(canvas, pal, 736, 1248, 264, 68)
 
     phone_3d = composite_iphone(build_phone_screen(prod_raw, item))
     tph = s_val(800)
     tpw = int(tph * phone_3d.width / phone_3d.height)
-    phone_r = phone_3d.resize((tpw, tph), Image.Resampling.LANCZOS)
-    canvas.alpha_composite(phone_r, (s_val(872), s_val(506)))
+    canvas.alpha_composite(phone_3d.resize((tpw, tph), Image.Resampling.LANCZOS), (s_val(872), s_val(506)))
 
     tbh = s_val(700)
     tbw = int(tbh * prod_raw.width / prod_raw.height)
     if tbw > s_val(235):
         tbw = s_val(235)
         tbh = int(tbw * prod_raw.height / prod_raw.width)
-    prod_r = prod_raw.resize((tbw, tbh), Image.Resampling.LANCZOS)
     bx, by_p = s_val(736) - tbw // 2, s_val(1254) - tbh
     csh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     ImageDraw.Draw(csh).ellipse([bx + s_val(8), by_p + tbh - s_val(10), bx + tbw + s_val(6), by_p + tbh + s_val(14)], fill=(48, 42, 42, 110))
     canvas.alpha_composite(csh.filter(ImageFilter.GaussianBlur(radius=s_val(8))))
-    canvas.alpha_composite(prod_r, (bx, by_p))
+    canvas.alpha_composite(prod_raw.resize((tbw, tbh), Image.Resampling.LANCZOS), (bx, by_p))
 
-    # Bottom conversion stage
     d = ImageDraw.Draw(canvas)
     d.rounded_rectangle([0, s_val(1346), W, H + s_val(60)], radius=s_val(44), fill=(255, 255, 255, 255))
     d.rounded_rectangle([s_val(608), s_val(1364), s_val(736), s_val(1372)], radius=s_val(4), fill=(228, 224, 224, 255))
 
     d.rounded_rectangle([s_val(156), s_val(1394), s_val(1188), s_val(1480)], radius=s_val(43), fill=(255, 255, 255, 255), outline=(227, 6, 19, 255), width=s_val(3))
-    # Vector lock icon
     lcx, lcy = s_val(218), s_val(1437)
     d.arc([lcx - s_val(9), lcy - s_val(15), lcx + s_val(9), lcy + s_val(2)], start=180, end=360, fill=(227, 6, 19, 255), width=s_val(3))
     d.rounded_rectangle([lcx - s_val(12), lcy - s_val(4), lcx + s_val(12), lcy + s_val(13)], radius=s_val(3), fill=(227, 6, 19, 255))
@@ -462,7 +409,6 @@ def render_campaign_image(item: dict[str, Any], out_path: Path) -> None:
 
     draw_rounded_shadow_card(canvas, (316, 1502, 1028, 1604), 51, (227, 6, 19, 255), shadow_offset=(0, 12), shadow_blur=22, shadow_alpha=64)
     d = ImageDraw.Draw(canvas)
-    # Vector bag icon + SHOP NOW + vector right arrow
     bcx, bcy = s_val(472), s_val(1553)
     d.arc([bcx - s_val(10), bcy - s_val(20), bcx + s_val(10), bcy - s_val(2)], start=180, end=360, fill=(255, 255, 255, 255), width=s_val(3.5))
     d.rounded_rectangle([bcx - s_val(17), bcy - s_val(7), bcx + s_val(17), bcy + s_val(19)], radius=s_val(5), fill=(255, 255, 255, 255))
@@ -479,58 +425,6 @@ def render_campaign_image(item: dict[str, Any], out_path: Path) -> None:
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     canvas.convert("RGB").resize((1344, 1680), Image.Resampling.LANCZOS).save(out_path, format="JPEG", quality=98, subsampling=0, optimize=True)
-
-
-def build_captions(campaign: dict[str, Any], queue_item: dict[str, Any] | None, platform: str) -> dict[str, str]:
-    product = campaign["product_name"]
-    facts = "\n".join(f"• {f}" for f in campaign.get("official_facts", [])[:4])
-    tags_key = {"linkedin": "hashtags_li", "facebook": "hashtags_fb", "instagram": "hashtags_ig", "tiktok": "hashtags_tt"}[platform]
-    default_tags = "#Florix #FlorixNepal #SkincareNepal #BeautyNepal"
-    tags = (queue_item or {}).get(tags_key, default_tags)
-
-    if platform == "linkedin":
-        caption = (
-            f"Consistency and thoughtful formulation delivery matter just as much as active ingredients.\n\n"
-            f"Featured today at Florix: {product}.\n\n"
-            f"{facts}\n\n"
-            f"Explore curated beauty and personal care essentials online at {FLORIX_SITE_URL}\n\n{tags}"
-        )
-    elif platform == "facebook":
-        caption = (
-            f"Looking for a simple, effective addition to your daily routine?\n\n"
-            f"Meet {product}:\n\n"
-            f"{facts}\n\n"
-            f"Discover curated authentic brands online at Florix: {FLORIX_SITE_URL}\n\n{tags}"
-        )
-    elif platform == "instagram":
-        caption = (
-            f"{campaign['topic'].split(' - ')[-1]} ✨\n\n"
-            f"{product}\n\n"
-            f"{facts}\n\n"
-            f"Shop curated beauty essentials at {FLORIX_SITE_URL}\n\n{tags}"
-        )
-    else:
-        caption = (
-            f"{campaign['topic'].split(' - ')[-1]} — {product}\n\n"
-            f"Key highlights:\n{facts}\n\n"
-            f"Explore at Florix: {FLORIX_SITE_URL}\n\n{tags}"
-        )
-
-    caption = sanitize_brand(caption)
-    return {
-        "caption": caption,
-        "title": sanitize_brand(f"{product} | Florix Nepal"),
-        "description": sanitize_brand(campaign.get("official_facts", ["Explore curated beauty at Florix."])[0]),
-        "alt_text": sanitize_brand(f"{product} featured by Florix Nepal ({campaign['category']})"),
-    }
-
-
-def has_posted_today(history: dict[str, Any], date_str: str, platform: str) -> bool:
-    label = PLATFORM_LABEL[platform]
-    return any(
-        p.get("date") == date_str and p.get("platform") == label and not p.get("is_test", False)
-        for p in history.get("posts", [])
-    )
 
 
 def git_commit_and_push(paths: list[Path], message: str) -> None:
@@ -550,7 +444,7 @@ def wait_for_http_200(url: str, timeout_s: int = 60) -> None:
             req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": "florix-cloud-bot/1.0"})
             with urllib.request.urlopen(req, timeout=10) as r:
                 if r.status == 200:
-                    print(f"Verified HTTP 200: {url}")
+                    print(f"[QA] Verified HTTP 200: {url}")
                     return
         except (urllib.error.URLError, TimeoutError):
             pass
@@ -565,7 +459,6 @@ def detect_platform() -> str:
     sched = os.environ.get("GITHUB_EVENT_SCHEDULE", "").strip()
     if sched in CRON_TO_PLATFORM:
         return CRON_TO_PLATFORM[sched]
-    # Auto fallback based on nearest Nepal hour
     hour = dt.datetime.now(NPT).hour
     if hour < 11:
         return "linkedin"
@@ -582,40 +475,46 @@ def main() -> int:
     dry_run = os.environ.get("DRY_RUN", "false").strip().lower() == "true"
     webhook_url = os.environ.get("ZAPIER_FLORIX_WEBHOOK_URL", "").strip()
 
-    print(f"Florix Cloud Publisher | Date (NPT): {today} | Platform: {platform} | dry_run={dry_run}")
-
+    print(f"=== Florix Marketing Team Pipeline | {today} | {platform} | dry_run={dry_run} ===")
     history = load_json(STATE_FILE)
-    if has_posted_today(history, today, platform):
-        print(f"Skip: {PLATFORM_LABEL[platform]} already has a non-test post for {today}.")
-        return 0
+    insights = load_insights()
+
+    # Check live API first (informational until live catalog populates)
+    live_products = fetch_live_api_products()
+    print(f"[Strategist] Live florix.com.np API products: {len(live_products)}")
 
     campaign_path = CAMPAIGNS_DIR / f"{today}.json"
     queue = load_json(QUEUE_FILE).get("products", []) if QUEUE_FILE.exists() else []
-    queue_item = None
+    queue_item: dict[str, Any] | None = None
+    palette_name = choose_palette(None, history)
 
     if campaign_path.exists():
         campaign = load_json(campaign_path)
+        palette_name = campaign.get("palette", palette_name)
         for q in queue:
             if q.get("product_name") == campaign.get("product_name"):
                 queue_item = q
                 break
-        print(f"Reusing existing daily campaign: {campaign['topic']}")
+        print(f"[Strategist] Reusing unified campaign: {campaign['topic']}")
     else:
-        posted_topics = {p.get("topic", "").lower() for p in history.get("posts", [])}
-        posted_products = {p.get("topic", "").split(" - ")[0].lower() for p in history.get("posts", [])}
-        for q in queue:
-            if q["topic"].lower() not in posted_topics and q["product_name"].lower() not in posted_products:
-                queue_item = q
-                break
+        queue_item = select_next_product(queue, history, insights)
         if not queue_item:
-            print("No unposted products remaining in catalog/queue.json. Add more items to resume.")
+            print("[Strategist] No unposted products remaining in catalog/queue.json.")
             return 0
+        palette_name = choose_palette(queue_item.get("palette"), history)
+        print(f"[Strategist] Selected: {queue_item['product_name']} ({queue_item['brand']} / {queue_item['category']})")
+        print(f"[Art Director] Palette selected: {palette_name}")
 
         img_filename = f"florix_{queue_item['slug']}.jpg"
         local_img = POSTS_DIR / today / img_filename
-        render_campaign_image(queue_item, local_img)
-        image_url = f"{RAW_BASE}/posts/{today}/{img_filename}"
+        render_campaign_image(queue_item, palette_name, local_img)
 
+        img_issues = audit_image_file(local_img)
+        if img_issues:
+            raise RuntimeError(f"[QA Guardian] BLOCKED image: {img_issues}")
+        print(f"[QA Guardian] Image passed all checks: {local_img}")
+
+        image_url = f"{RAW_BASE}/posts/{today}/{img_filename}"
         campaign = {
             "date": today,
             "brand": queue_item["brand"],
@@ -623,6 +522,7 @@ def main() -> int:
             "topic": queue_item["topic"],
             "product_name": queue_item["product_name"],
             "official_facts": queue_item["official_facts"],
+            "palette": palette_name,
             "image_url": image_url,
             "website_url": FLORIX_SITE_URL,
         }
@@ -630,31 +530,35 @@ def main() -> int:
 
         script_path = SCRIPTS_DIR / f"{today}_{queue_item['slug']}.md"
         script_path.parent.mkdir(parents=True, exist_ok=True)
-        script_path.write_text(
-            f"# Florix TikTok Script — {today}\n\n"
-            f"- **Product:** {queue_item['product_name']}\n"
-            f"- **Music Vibe:** {queue_item.get('tiktok_music_mood', 'Soft upbeat beauty track (Commercial Library)')}\n"
-            f"- **Hook (0–3s):** {queue_item['headline_line1']} {queue_item['headline_line2']}\n"
-            f"- **Body (3–12s):** Show product close-up + key facts + step-by-step usage.\n"
-            f"- **CTA (12–15s):** Explore at {FLORIX_SITE_URL}\n",
-            encoding="utf-8",
-        )
-        if not dry_run:
-            git_commit_and_push([local_img, campaign_path, script_path], f"Add {today} Florix cloud campaign ({queue_item['brand']})")
-            wait_for_http_200(image_url)
-        else:
-            print(f"DRY RUN: Rendered {local_img} and saved {campaign_path} without pushing.")
+        script_path.write_text(build_tiktok_script(today, queue_item), encoding="utf-8")
 
-    copy = build_captions(campaign, queue_item, platform)
+        if not dry_run:
+            git_commit_and_push([local_img, campaign_path, script_path], f"Add {today} Florix marketing campaign ({queue_item['brand']})")
+            wait_for_http_200(image_url)
+
+    # Role 2 & 3: SEO & Conversion Copywriter
+    pkg = build_platform_package(campaign, queue_item, platform, today, insights)
+    hook_style = pkg.pop("hook_style")
     payload = {
         "platform": platform,
         "date": today,
         "image_url": campaign["image_url"],
-        **copy,
+        **pkg,
     }
+    print(f"[SEO Copywriter] Built {platform} package (hook_style={hook_style})")
+
+    # Role 5: QA, Compliance & Brand Guardian (HARD GATE)
+    issues = audit_payload(payload, history, PLATFORM_LABEL[platform])
+    if issues:
+        print(f"[QA Guardian] BLOCKED publish: {issues}")
+        # Skip gracefully only when duplicate-today; fail loudly on compliance bugs!
+        if len(issues) == 1 and "Duplicate non-test post" in issues[0]:
+            return 0
+        raise RuntimeError(f"QA Guardian blocked publishing: {issues}")
+    print("[QA Guardian] Copy & compliance audit PASSED.")
 
     if dry_run or not webhook_url:
-        print("DRY RUN / NO WEBHOOK SECRET — Payload ready:")
+        print("[Publisher] DRY RUN / NO WEBHOOK SECRET — Payload approved by QA:")
         print(json.dumps(payload, indent=2, ensure_ascii=False))
         return 0
 
@@ -666,8 +570,7 @@ def main() -> int:
         method="POST",
     )
     with urllib.request.urlopen(req, timeout=30) as resp:
-        body_text = resp.read().decode("utf-8", errors="replace")
-        print(f"Triggered Zapier cloud publisher: HTTP {resp.status} | {body_text[:200]}")
+        print(f"[Publisher] Zapier webhook accepted: HTTP {resp.status} | {resp.read().decode('utf-8', 'replace')[:200]}")
 
     history["posts"].append({
         "date": today,
@@ -679,11 +582,13 @@ def main() -> int:
         "category": campaign["category"],
         "brand": campaign["brand"],
         "image_url": campaign["image_url"],
-        "source": "github_actions_zapier_cloud",
+        "palette": palette_name,
+        "hook_style": hook_style,
+        "source": "florix_marketing_team_cloud",
     })
     save_json(STATE_FILE, history)
     git_commit_and_push([STATE_FILE], f"Log {today} {PLATFORM_LABEL[platform]} cloud post")
-    print("Logged post to state/post-history.json and pushed.")
+    print("[Analyst] Logged post metadata for weekly optimization.")
     return 0
 
 

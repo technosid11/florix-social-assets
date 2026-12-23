@@ -1,0 +1,33 @@
+name: Florix Weekly Marketing Analytics
+
+on:
+  schedule:
+    # Every Sunday at 8:00 PM NPT (14:15 UTC)
+    - cron: '15 14 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Generate weekly marketing report and insights
+        run: |
+          python scripts/team/analyst.py
+          git config user.name "florix-cloud-bot"
+          git config user.email "florix-cloud-bot@users.noreply.github.com"
+          git add analytics/weekly-report.md analytics/insights.json
+          if git status --porcelain | grep -q .; then
+            git commit -m "Update weekly Florix marketing analytics report"
+            git push origin main
+          fi
