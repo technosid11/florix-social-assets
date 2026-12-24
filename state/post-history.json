@@ -414,6 +414,20 @@
       "palette": "ivory",
       "hook_style": "routine_tip",
       "source": "florix_marketing_team_cloud"
+    },
+    {
+      "date": "2026-12-25",
+      "is_test": false,
+      "platform": "Instagram for Business",
+      "target_id": "17841428719947007",
+      "post_id": "cloud_zapier_2026-12-25_instagram",
+      "topic": "Pilgrim Advanced Hair Growth Serum - Thinning Hair? Wake Up Stronger Roots",
+      "category": "Hair Care",
+      "brand": "Pilgrim",
+      "image_url": "https://raw.githubusercontent.com/technosid11/florix-social-assets/main/posts/2026-12-25/florix_pilgrim_redensyl_hair_growth_serum.jpg",
+      "palette": "sage",
+      "hook_style": "ingredient_spotlight",
+      "source": "florix_marketing_team_cloud"
     }
   ]
 }
