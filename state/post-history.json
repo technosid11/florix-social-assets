@@ -1,4 +1,4 @@
-﻿{
+{
   "posts": [
     {
       "date": "2026-12-07",
@@ -386,6 +386,20 @@
       "category": "Skin Care",
       "brand": "Deconstruct",
       "image_url": "https://raw.githubusercontent.com/technosid11/florix-social-assets/main/posts/2026-12-22/florix_deconstruct_clearing_serum.jpg"
+    },
+    {
+      "date": "2026-12-24",
+      "is_test": false,
+      "platform": "LinkedIn",
+      "target_id": "144109864",
+      "post_id": "cloud_zapier_2026-12-24_linkedin",
+      "topic": "Cetaphil Baby Gentle Wash & Shampoo - Bath Time Gentle From Head to Toe",
+      "category": "Bath & Body",
+      "brand": "Cetaphil Baby",
+      "image_url": "https://raw.githubusercontent.com/technosid11/florix-social-assets/main/posts/2026-12-24/florix_cetaphil_baby_gentle_wash_shampoo.jpg",
+      "palette": "ivory",
+      "hook_style": "routine_tip",
+      "source": "florix_marketing_team_cloud"
     }
   ]
 }
