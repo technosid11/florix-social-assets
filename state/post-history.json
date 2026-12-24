@@ -400,6 +400,20 @@
       "palette": "ivory",
       "hook_style": "routine_tip",
       "source": "florix_marketing_team_cloud"
+    },
+    {
+      "date": "2026-12-24",
+      "is_test": false,
+      "platform": "Facebook Pages",
+      "target_id": "576708245528430",
+      "post_id": "cloud_zapier_2026-12-24_facebook",
+      "topic": "Cetaphil Baby Gentle Wash & Shampoo - Bath Time Gentle From Head to Toe",
+      "category": "Bath & Body",
+      "brand": "Cetaphil Baby",
+      "image_url": "https://raw.githubusercontent.com/technosid11/florix-social-assets/main/posts/2026-12-24/florix_cetaphil_baby_gentle_wash_shampoo.jpg",
+      "palette": "ivory",
+      "hook_style": "routine_tip",
+      "source": "florix_marketing_team_cloud"
     }
   ]
 }
