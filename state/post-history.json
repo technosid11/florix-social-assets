@@ -465,6 +465,20 @@
       "category": "Hair Care",
       "brand": "Pilgrim",
       "image_url": "https://raw.githubusercontent.com/technosid11/florix-social-assets/main/posts/2026-12-25/florix_pilgrim_redensyl_hair_growth_serum.jpg"
+    },
+    {
+      "date": "2026-12-26",
+      "is_test": false,
+      "platform": "Instagram for Business",
+      "target_id": "17841428719947007",
+      "post_id": "cloud_zapier_2026-12-26_instagram",
+      "topic": "Plum BodyLovin' Hawaiian Rumba Shower Gel - Turn Every Shower Into a Fresh Escape",
+      "category": "Bath & Body",
+      "brand": "Plum",
+      "image_url": "https://raw.githubusercontent.com/technosid11/florix-social-assets/main/posts/2026-12-26/florix_plum_bodylovin_hawaiian_rumba_shower_gel.jpg",
+      "palette": "blush",
+      "hook_style": "question",
+      "source": "florix_marketing_team_cloud"
     }
   ]
 }
