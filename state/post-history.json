@@ -507,6 +507,20 @@
       "palette": "blush",
       "hook_style": "question",
       "source": "florix_marketing_team_cloud"
+    },
+    {
+      "date": "2026-12-26",
+      "is_test": false,
+      "platform": "Facebook Pages",
+      "target_id": "576708245528430",
+      "post_id": "cloud_zapier_2026-12-26_facebook",
+      "topic": "Plum BodyLovin' Hawaiian Rumba Shower Gel - Turn Every Shower Into a Fresh Escape",
+      "category": "Bath & Body",
+      "brand": "Plum",
+      "image_url": "https://raw.githubusercontent.com/technosid11/florix-social-assets/main/posts/2026-12-26/florix_plum_bodylovin_hawaiian_rumba_shower_gel.jpg",
+      "palette": "blush",
+      "hook_style": "question",
+      "source": "florix_marketing_team_cloud"
     }
   ]
 }
