@@ -521,6 +521,20 @@
       "palette": "blush",
       "hook_style": "question",
       "source": "florix_marketing_team_cloud"
+    },
+    {
+      "date": "2026-12-27",
+      "is_test": false,
+      "platform": "TikTok",
+      "target_id": "6b15c9155ead0a865d383f99",
+      "post_id": "cloud_zapier_2026-12-27_tiktok",
+      "topic": "Fixderma Shadow SPF 50+ Gel - Heavy Sunscreen? Go Gel-Light Daily",
+      "category": "Skin Care",
+      "brand": "Fixderma",
+      "image_url": "https://raw.githubusercontent.com/technosid11/florix-social-assets/main/posts/2026-12-27/florix_fixderma_shadow_spf50_gel.jpg",
+      "palette": "ivory",
+      "hook_style": "contrast",
+      "source": "florix_marketing_team_cloud"
     }
   ]
 }
