@@ -588,6 +588,17 @@
       "palette": "lavender",
       "hook_style": "routine_tip",
       "source": "florix_marketing_team_cloud"
+    },
+    {
+      "date": "2026-12-28",
+      "is_test": false,
+      "platform": "Facebook Pages",
+      "target_id": "576708245528430",
+      "post_id": "576708245528430_122205642296783518",
+      "topic": "Mamaearth Ubtan Moisturizing Body Wash - Dull Body Skin? Glow in the Shower",
+      "category": "Bath & Body",
+      "brand": "Mamaearth",
+      "image_url": "https://raw.githubusercontent.com/technosid11/florix-social-assets/main/posts/2026-12-28/florix_mamaearth_ubtan_body_wash.jpg"
     }
   ]
 }
