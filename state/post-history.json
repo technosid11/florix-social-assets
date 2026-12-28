@@ -627,6 +627,20 @@
       "palette": "peach",
       "hook_style": "ingredient_spotlight",
       "source": "florix_marketing_team_cloud"
+    },
+    {
+      "date": "2026-12-29",
+      "is_test": false,
+      "platform": "TikTok",
+      "target_id": "6b15c9155ead0a865d383f99",
+      "post_id": "cloud_zapier_2026-12-29_tiktok",
+      "topic": "Daily Life Forever52 Ultra Definition Liquid Foundation - Smooth Coverage Built to Last",
+      "category": "Make Up",
+      "brand": "Daily Life Forever52",
+      "image_url": "https://raw.githubusercontent.com/technosid11/florix-social-assets/main/posts/2026-12-29/florix_forever52_ultra_definition_foundation.jpg",
+      "palette": "peach",
+      "hook_style": "ingredient_spotlight",
+      "source": "florix_marketing_team_cloud"
     }
   ]
 }
