@@ -694,6 +694,17 @@
       "palette": "sage",
       "hook_style": "question",
       "source": "florix_marketing_team_cloud"
+    },
+    {
+      "date": "2026-12-30",
+      "is_test": false,
+      "platform": "Facebook Pages",
+      "target_id": "576708245528430",
+      "post_id": "576708245528430_122205878684783518",
+      "topic": "Himalaya Purifying Neem Face Wash - Clean Pores, Soft Skin Every Wash",
+      "category": "Skin Care",
+      "brand": "Himalaya",
+      "image_url": "https://raw.githubusercontent.com/technosid11/florix-social-assets/main/posts/2026-12-30/florix_himalaya_purifying_neem_facewash.jpg"
     }
   ]
 }
