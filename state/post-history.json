@@ -761,6 +761,20 @@
       "palette": "blush",
       "hook_style": "contrast",
       "source": "florix_marketing_team_cloud"
+    },
+    {
+      "date": "2026-12-31",
+      "is_test": false,
+      "platform": "Facebook Pages",
+      "target_id": "576708245528430",
+      "post_id": "cloud_zapier_2026-12-31_facebook",
+      "topic": "MOIRA Signature Ombre Blush - Custom Cheek Color in One Silky Swirl",
+      "category": "Make Up",
+      "brand": "Moira Cosmetics",
+      "image_url": "https://raw.githubusercontent.com/technosid11/florix-social-assets/main/posts/2026-12-31/florix_moira_signature_ombre_blush.jpg",
+      "palette": "blush",
+      "hook_style": "contrast",
+      "source": "florix_marketing_team_cloud"
     }
   ]
 }
