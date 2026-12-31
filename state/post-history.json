@@ -775,6 +775,51 @@
       "palette": "blush",
       "hook_style": "contrast",
       "source": "florix_marketing_team_cloud"
+    },
+    {
+      "date": "2027-01-01",
+      "is_test": false,
+      "platform": "Facebook Pages",
+      "target_id": "576708245528430",
+      "post_id": "576708245528430_122206036496783518",
+      "topic": "Happy New Year 2027 - New Year. New Glow. New You.",
+      "category": "Brand Greeting",
+      "brand": "Florix",
+      "image_url": "https://raw.githubusercontent.com/technosid11/florix-social-assets/main/posts/2027-01-01/florix_happy_new_year_2027.jpg"
+    },
+    {
+      "date": "2027-01-01",
+      "is_test": false,
+      "platform": "Instagram for Business",
+      "target_id": "17841428719947007",
+      "post_id": "18244134727316666",
+      "topic": "Happy New Year 2027 - New Year. New Glow. New You.",
+      "category": "Brand Greeting",
+      "brand": "Florix",
+      "image_url": "https://raw.githubusercontent.com/technosid11/florix-social-assets/main/posts/2027-01-01/florix_happy_new_year_2027.jpg"
+    },
+    {
+      "date": "2027-01-01",
+      "is_test": false,
+      "platform": "LinkedIn",
+      "target_id": "144109864",
+      "post_id": "urn:li:share:7544470918086012928",
+      "url": "https://www.linkedin.com/feed/update/urn:li:share:7544470918086012928/",
+      "topic": "Happy New Year 2027 - New Year. New Glow. New You.",
+      "category": "Brand Greeting",
+      "brand": "Florix",
+      "image_url": "https://raw.githubusercontent.com/technosid11/florix-social-assets/main/posts/2027-01-01/florix_happy_new_year_2027.jpg"
+    },
+    {
+      "date": "2027-01-01",
+      "is_test": false,
+      "platform": "TikTok",
+      "target_id": "6b15c9155ead0a865d383f99",
+      "post_id": "6b36a0228f7f2c8a140418db",
+      "topic": "Happy New Year 2027 - New Year. New Glow. New You.",
+      "category": "Brand Greeting",
+      "brand": "Florix",
+      "image_url": "https://raw.githubusercontent.com/technosid11/florix-social-assets/main/posts/2027-01-01/florix_happy_new_year_2027.jpg"
     }
   ]
 }
