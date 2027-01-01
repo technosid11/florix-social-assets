@@ -820,6 +820,20 @@
       "category": "Brand Greeting",
       "brand": "Florix",
       "image_url": "https://raw.githubusercontent.com/technosid11/florix-social-assets/main/posts/2027-01-01/florix_happy_new_year_2027.jpg"
+    },
+    {
+      "date": "2027-01-02",
+      "is_test": false,
+      "platform": "Instagram for Business",
+      "target_id": "17841428719947007",
+      "post_id": "cloud_zapier_2027-01-02_instagram",
+      "topic": "Lakme Eyeconic Kajal (Deep Black) - Bold One-Stroke Eyes That Stay Put",
+      "category": "Make Up",
+      "brand": "Lakme",
+      "image_url": "https://raw.githubusercontent.com/technosid11/florix-social-assets/main/posts/2027-01-02/florix_lakme_eyeconic_kajal_deep_black.jpg",
+      "palette": "ivory",
+      "hook_style": "ingredient_spotlight",
+      "source": "florix_marketing_team_cloud"
     }
   ]
 }
