@@ -834,6 +834,20 @@
       "palette": "ivory",
       "hook_style": "ingredient_spotlight",
       "source": "florix_marketing_team_cloud"
+    },
+    {
+      "date": "2027-01-02",
+      "is_test": false,
+      "platform": "TikTok",
+      "target_id": "6b15c9155ead0a865d383f99",
+      "post_id": "cloud_zapier_2027-01-02_tiktok",
+      "topic": "Lakme Eyeconic Kajal (Deep Black) - Bold One-Stroke Eyes That Stay Put",
+      "category": "Make Up",
+      "brand": "Lakme",
+      "image_url": "https://raw.githubusercontent.com/technosid11/florix-social-assets/main/posts/2027-01-02/florix_lakme_eyeconic_kajal_deep_black.jpg",
+      "palette": "ivory",
+      "hook_style": "ingredient_spotlight",
+      "source": "florix_marketing_team_cloud"
     }
   ]
 }
